@@ -1,0 +1,13 @@
+# PayFlow runtime + test dependencies.
+# delta-spark 4.0.x is built against Spark 4.0.x, so keep these two in lockstep.
+# Otherwise configure_spark_with_delta_pip pulls a Delta jar the Spark runtime
+# can't load.
+pyspark==4.0.0
+delta-spark==4.0.0
+
+# Test runner.
+pytest==8.2.0
+
+# Optional: nicer synthetic cosmetic fields. The generator falls back to stdlib
+# if this is absent, and the settlement totals are identical either way.
+faker==25.2.0

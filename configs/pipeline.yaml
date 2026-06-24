@@ -1,0 +1,35 @@
+# PayFlow pipeline configuration.
+# Config-driven on purpose: paths, thresholds and topics are not hardcoded in
+# the transformation logic, so the same code promotes cleanly dev -> staging -> prod.
+
+environment: prod
+
+kafka:
+  bootstrap_servers: "kafka-prod:9092"
+  transactions_topic: "payflow.public.transactions"
+  partner_events_topic: "payflow.partner.events"
+  max_offsets_per_trigger: 500000   # backpressure cap for post-outage backlog
+
+sources:
+  fx_api_landing: "s3://payflow-raw/fx/"
+  merchant_csv: "s3://payflow-raw/merchants/"
+
+storage:
+  bronze_path: "s3://payflow-lake/bronze/transactions"
+  silver_path: "s3://payflow-lake/silver/transactions"
+  gold_settlement_path: "s3://payflow-lake/gold/settlement"
+  gold_fraud_path: "s3://payflow-lake/gold/fraud_features"
+  quarantine_path: "s3://payflow-lake/quarantine/"
+  checkpoints: "s3://payflow-checkpoints/"
+
+quality:
+  fx_max_deviation_pct: 10.0        # the semantic bound from the FX incident
+  watermark_lateness: "2 hours"
+
+spark:
+  shuffle_partitions: 400           # tuned for prod volume; AQE coalesces down
+  broadcast_threshold_mb: 200
+
+sla:
+  settlement_ready_by: "07:00"      # Airflow SLA-miss callback fires if missed
+  fraud_features_max_latency: "5 minutes"

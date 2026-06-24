@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "payflow"
+version = "0.1.0"
+description = "PayFlow: a runnable, tested Spark/Delta ETL pipeline with a synthetic data generator."
+requires-python = ">=3.9"
+dependencies = [
+    "pyspark==4.0.0",
+    "delta-spark==4.0.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest==8.2.0"]
+data = ["faker==25.2.0"]
+
+# Source lives under src/. `pip install -e .` puts `payflow` on the path so both
+# `python -m payflow.local_run` and the tests import it cleanly.
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+# Lets `pytest` find the package without an editable install, too.
+pythonpath = ["src"]
+testpaths = ["tests"]
