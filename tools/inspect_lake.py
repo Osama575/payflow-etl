@@ -1,6 +1,6 @@
 """
 Print the output of each stage: landing, security, quarantine, Silver, Gold, and
-the Delta version history that makes time-travel recovery work. Run after demo.ps1.
+the Delta version history that makes time-travel recovery work. Run after demo.py.
 Read-only.
 """
 

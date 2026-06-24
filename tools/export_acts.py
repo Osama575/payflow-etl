@@ -9,9 +9,9 @@ Export the pipeline outputs as openable CSVs, grouped by act:
     summary.csv              the three totals side by side
 
 Each file is a single clean CSV (not a Spark part-folder), written from collected
-rows so it opens in an editor or spreadsheet. Reads the Delta lake from demo.ps1
+rows so it opens in an editor or spreadsheet. Reads the Delta lake from demo.py
 for the settlements (so the exports match the real run and its versions) and runs
-the real quality functions for the detect/recover evidence. Run after demo.ps1.
+the real quality functions for the detect/recover evidence. Run after demo.py.
 """
 
 import csv

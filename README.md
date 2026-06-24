@@ -64,7 +64,7 @@ Two ideas drive the design:
 
 ## The FX incident, in three acts
 
-The demo (`demo.ps1`) runs the real pipeline and prints three stages:
+The demo (`scripts/demo.py`) runs the real pipeline and prints three stages:
 
 | Act | What happens | Settlement |
 | --- | --- | --- |
@@ -76,33 +76,35 @@ The fix is a sanity bound in [src/payflow/quality.py](src/payflow/quality.py): r
 any FX rate that moves more than 10% from the last known-good rate for that pair. A
 move that large in an hour is a data fault, not a market move.
 
-## Quickstart (Windows, PowerShell)
+## Quickstart
 
 Prerequisites: a JDK (Temurin 17 works), and on Windows the Hadoop helpers
-`winutils.exe` + `hadoop.dll` in `C:\hadoop\bin`. The wrapper scripts set the rest.
+`winutils.exe` + `hadoop.dll` in `C:\hadoop\bin`. The scripts under `scripts/` set
+up the rest of the environment for you (they also re-run under the project's
+Python 3.11 venv when it is present).
 
-```powershell
-.\gen.ps1       # generate the synthetic landing data (run it the day you demo)
-.\demo.ps1      # run the pipeline and the FX incident
-.\inspect.ps1   # print every stage's output, formatted
-.\export.ps1    # run the pipeline and write CSV exports to data/exports/
-.\test.ps1      # run the test suite
+```
+python scripts/gen.py       # generate the synthetic landing data (run it the day you demo)
+python scripts/demo.py      # run the pipeline and the FX incident
+python scripts/inspect_stages.py  # print every stage's output, formatted
+python scripts/export.py    # run the pipeline and write CSV exports to data/exports/
+python scripts/test.py      # run the test suite (extra args pass through to pytest)
 ```
 
-Running it by hand instead of the wrappers:
+Running it by hand instead of the scripts:
 
-```powershell
+```
 pip install -r requirements.txt
 python tools/generate_data.py
-$env:JAVA_HOME='C:\Path\To\jdk-17'; $env:HADOOP_HOME='C:\hadoop'
-$env:PYTHONPATH='src'
+set JAVA_HOME=C:\Path\To\jdk-17   &  set HADOOP_HOME=C:\hadoop
+set PYTHONPATH=src
 python -m payflow.local_run
 pytest
 ```
 
 ## What you get out of it
 
-`export.ps1` writes openable CSVs, grouped by act, under `data/exports/`:
+`scripts/export.py` writes openable CSVs, grouped by act, under `data/exports/`:
 
 ```
 data/exports/
@@ -137,10 +139,11 @@ tools/
   inspect_lake.py     formatted view of every stage
   export_acts.py      act-by-act CSV export
 
+scripts/              one-command Python wrappers (gen, demo, inspect_stages,
+                      export, test) that set up the environment
 tests/                pytest suite (structural split, FX gate, MERGE idempotency,
                       GBP enrichment, schema-contract violation)
 configs/pipeline.yaml externalised paths, thresholds, SLAs
-*.ps1                 one-command wrappers
 ```
 
 ## How each piece works
@@ -168,7 +171,8 @@ configs/pipeline.yaml externalised paths, thresholds, SLAs
 - Pinned to **Spark 4.0.0 / delta-spark 4.0.0**. Spark needs a JVM, and on Windows
   it needs Hadoop's `winutils.exe` and `hadoop.dll`.
 - The Delta tables under `data/lake/` are folders of binary Parquet plus a readable
-  `_delta_log/` JSON commit log. Use `inspect.ps1` or `export.ps1` to read the data;
+  `_delta_log/` JSON commit log. Use `scripts/inspect_stages.py` or
+  `scripts/export.py` to read the data;
   a text editor cannot open Parquet.
 - Settlement totals are deterministic (seed 42), but the generator dates events to
   "yesterday", so regenerate the data on the day you run the demo.
